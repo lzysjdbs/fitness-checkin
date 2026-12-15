@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2f7d5c">
+<title>健身打卡</title>
+<style>
+:root{--bg:#eef2ef;--card:#fff;--acc:#2f7d5c;--acc2:#e07a3f;--text:#16231c;--muted:#71807a;--line:#e6ece8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:84px}
+.app{max-width:520px;margin:0 auto;padding:12px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(20,40,30,.05)}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.card-head b{font-size:16px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.pagetitle{font-size:20px;font-weight:700;margin:6px 2px 12px}
+.datebar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:16px;padding:10px 8px;margin-bottom:12px;box-shadow:0 2px 8px rgba(20,40,30,.05)}
+.navbtn{border:0;background:#f0f4f1;width:40px;height:40px;border-radius:12px;font-size:22px;color:var(--acc);cursor:pointer;line-height:1}
+.dcenter{text-align:center;flex:1}
+.d1{font-weight:700;font-size:17px}
+.d2{font-size:12px;color:var(--muted);margin-top:2px}
+.bar{margin:8px 0 4px}
+.bl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.bt{height:8px;background:#eef2ef;border-radius:6px;overflow:hidden}
+.bt i{display:block;height:100%;background:linear-gradient(90deg,#4aa37b,#2f7d5c);border-radius:6px;transition:width .25s}
+.bar.over .bt i{background:linear-gradient(90deg,#e79a6b,#d2562f)}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.mb{font-size:12px}
+.mb .bl{font-size:11px}
+.mb .bt{height:6px}
+.meal-head{display:flex;align-items:center;gap:10px}
+.chk{width:34px;height:34px;border-radius:50%;border:2px solid #c9d6ce;background:#fff;color:#9fb0a7;font-size:16px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;line-height:1}
+.chk.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.meal-name{flex:1;display:flex;flex-direction:column;min-width:0}
+.meal-name b{font-size:15px}
+.meal-name .muted{font-size:12px}
+.cam{border:0;background:#f3f7f4;border-radius:10px;font-size:18px;width:38px;height:38px;cursor:pointer;line-height:1}
+.items{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;display:none}
+.meal.done .items{display:block}
+.it{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:14px;color:#37473f}
+.itg{display:flex;align-items:center;gap:4px;color:var(--muted)}
+.itg input{width:76px;border:1px solid var(--line);border-radius:8px;padding:5px 6px;text-align:right;font-size:14px;background:#fff}
+.note{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:13px;font-family:inherit}
+.phots{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ph{position:relative;width:72px;height:72px;border-radius:10px;overflow:hidden;background:#f0f4f1}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .x{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:13px;line-height:1;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f2f6f3;font-size:14px}
+.row:last-child{border-bottom:0}
+.row input[type=number]{width:96px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:right;font-size:14px}
+.row input[type=range]{width:150px;accent-color:var(--acc)}
+.hint{background:#f4f8f5;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#4a5c53;margin-top:8px}
+.advice{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid #f2f6f3;font-size:13.5px;align-items:flex-start}
+.advice:last-child{border-bottom:0}
+.advice .ic{flex:none}
+.hint2{background:#fdf6ef;border-left:3px solid var(--acc2);padding:8px 10px;border-radius:8px;font-size:12.5px;color:#7a5a3c;margin-top:8px}
+.btn{display:inline-block;border:0;background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;cursor:pointer;width:100%;margin-top:8px;font-family:inherit}
+.btn.ghost{background:#edf2ef;color:var(--acc)}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#f6f9f7;border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:17px}
+.stat span{font-size:11.5px;color:var(--muted)}
+.hrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f2f6f3;cursor:pointer;font-size:13.5px}
+.hrow:last-child{border-bottom:0}
+.hdate{font-weight:700;width:64px}
+.hdate small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.hmain{flex:1}
+.hr{color:var(--muted)}
+.cycgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.cyc{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.cyc select{border:1px solid var(--line);border-radius:8px;padding:5px;font-size:13px}
+.tg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;font-size:13px}
+.tg > span{width:52px;color:var(--muted)}
+.tg label{display:flex;align-items:center;gap:3px}
+.tg input{width:70px;border:1px solid var(--line);border-radius:8px;padding:5px;font-size:13px;text-align:right}
+.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.navitem{flex:1;border:0;background:none;font-size:13px;color:var(--muted);padding:6px 0;cursor:pointer;font-family:inherit}
+.navitem.active{color:var(--acc);font-weight:700}
+.mini{border:0;background:#f0f4f1;color:var(--acc);border-radius:9px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+canvas{width:100%;height:220px;display:block}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="tabbar" id="nav"></nav>
+<input type="file" id="fileInput" accept="image/*" hidden>
+<input type="file" id="importInput" accept=".json,application/json" hidden>
+<script>
+/* ============ 食物数据库（每100g：kcal, 蛋白, 碳水, 脂肪） ============ */
+var FOOD = {
+  oats:[379,13,66,7], egg:[143,12.6,0.7,9.5], eggwhite:[52,11,0.7,0.2],
+  milk:[64,3.3,4.8,3.6], blueberry:[57,0.7,14,0.3], whey:[400,80,7,5],
+  apple:[52,0.3,14,0.2], almond:[579,21,22,50], rice:[116,2.6,26,0.3],
+  chicken:[120,22.5,0,2.6], veg:[25,1.5,4,0.2], oil:[900,0,0,100],
+  banana:[89,1,22,0.3], bread:[254,10,45,4.5], beef:[127,21,0,4.3],
+  sweetpotato:[86,1.4,20,0.2], greek:[59,10,3.6,0.4]
+};
+var NAME = {
+  oats:'燕麦片', egg:'全蛋', eggwhite:'蛋白', milk:'牛奶', blueberry:'蓝莓',
+  whey:'乳清蛋白粉', apple:'苹果', almond:'杏仁', rice:'米饭(熟)', chicken:'鸡胸肉',
+  veg:'蔬菜', oil:'烹调油', banana:'香蕉', bread:'全麦面包', beef:'瘦牛肉',
+  sweetpotato:'红薯', greek:'无糖希腊酸奶'
+};
+
+/* ============ 训练日 / 休息日餐单 ============ */
+var PLAN = {
+  train: [
+    {id:'m1',time:'07:15',name:'早餐',items:[['oats',50],['egg',100],['eggwhite',100],['milk',200],['blueberry',80]]},
+    {id:'m2',time:'10:00',name:'加餐',items:[['whey',30],['apple',150],['almond',20]]},
+    {id:'m3',time:'12:30',name:'午餐',items:[['rice',140],['chicken',180],['veg',300],['oil',10]]},
+    {id:'m4',time:'15:00',name:'练前',items:[['banana',100],['bread',30]]},
+    {id:'m5',time:'18:15',name:'练后',items:[['whey',30],['banana',100],['rice',30]]},
+    {id:'m6',time:'20:45',name:'晚餐',items:[['beef',150],['sweetpotato',180],['veg',300],['oil',7]]}
+  ],
+  rest: [
+    {id:'m1',time:'07:15',name:'早餐',items:[['oats',40],['egg',100],['eggwhite',150],['milk',200],['blueberry',80]]},
+    {id:'m2',time:'10:00',name:'加餐',items:[['whey',30],['apple',150],['almond',15]]},
+    {id:'m3',time:'12:30',name:'午餐',items:[['rice',140],['chicken',180],['veg',300],['oil',8]]},
+    {id:'m4',time:'16:30',name:'加餐',items:[['greek',200],['almond',10]]},
+    {id:'m5',time:'19:00',name:'晚餐',items:[['beef',150],['sweetpotato',120],['veg',300],['oil',7]]},
+    {id:'m6',time:'22:00',name:'睡前',items:[['milk',200]]}
+  ]
+};
+
+/* ============ 工具函数 ============ */
+function pad2(n){ return String(n).padStart(2,'0'); }
+function iso(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function todayStr(){ return iso(new Date()); }
+function parseDate(s){ var a=s.split('-').map(Number); return new Date(a[0],a[1]-1,a[2]); }
+function addDays(s,n){ var d=parseDate(s); d.setDate(d.getDate()+n); return iso(d); }
+function diffDays(a,b){ return Math.round((parseDate(b)-parseDate(a))/86400000); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+
+/* ============ 状态 ============ */
+var KEY='fitnessCoach.v1';
+var state=null, viewDate=todayStr(), tab='today', photoQueue=null;
+var photoDB=null, photoFallback={}, photoCache={};
+
+function defaultState(){
+  return {
+    startDate: todayStr(),
+    cycle: ['胸','背','休','肩','腿','休'],
+    targets: { train:{kcal:2310,p:184,c:247,f:66}, rest:{kcal:2090,p:184,c:179,f:70} },
+    days: {}
+  };
+}
+function load(){
+  try{ var raw=localStorage.getItem(KEY); if(raw) state=JSON.parse(raw); }catch(e){}
+  if(!state) state=defaultState();
+  if(!state.days) state.days={};
+  if(!state.targets) state.targets=defaultState().targets;
+  if(!state.cycle || state.cycle.length!==6) state.cycle=defaultState().cycle;
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ console.warn('save failed',e); } }
+function getDay(date){
+  if(!state.days[date]) state.days[date]={meals:{},training:{done:false,rpe:0},cardio:{done:false,min:0},body:{},supp:{},photos:{}};
+  var d=state.days[date];
+  if(!d.meals) d.meals={}; if(!d.training) d.training={done:false,rpe:0};
+  if(!d.cardio) d.cardio={done:false,min:0}; if(!d.body) d.body={};
+  if(!d.supp) d.supp={}; if(!d.photos) d.photos={};
+  return d;
+}
+function getMeal(d,id){
+  if(!d.meals) d.meals={};
+  if(!d.meals[id]) d.meals[id]={done:false,grams:{},note:''};
+  return d.meals[id];
+}
+function getPhotos(d,slot){ return (d&&d.photos&&d.photos[slot])||[]; }
+function hasData(d){
+  if(!d) return false;
+  if(d.training&&(d.training.done||d.training.rpe)) return true;
+  if(d.cardio&&(d.cardio.done||d.cardio.min)) return true;
+  if(d.body&&Object.keys(d.body).some(function(k){ return d.body[k]; })) return true;
+  if(d.meals&&Object.keys(d.meals).some(function(k){ var m=d.meals[k]; return m.done||(m.note&&m.note.trim()); })) return true;
+  if(d.photos&&Object.keys(d.photos).some(function(k){ return d.photos[k]&&d.photos[k].length; })) return true;
+  if(d.supp&&d.supp.creatine) return true;
+  return false;
+}
+
+/* ============ 照片存储（IndexedDB，失败降级 localStorage） ============ */
+function openDB(){
+  return new Promise(function(res){
+    try{
+      var r=indexedDB.open('fitnessPhotos',1);
+      r.onupgradeneeded=function(){ var d=r.result; if(!d.objectStoreNames.contains('photos')) d.createObjectStore('photos',{keyPath:'id'}); };
+      r.onsuccess=function(){ photoDB=r.result; res(true); };
+      r.onerror=function(){ res(false); };
+    }catch(e){ res(false); }
+  });
+}
+function photoPut(id,dataUrl,meta){
+  if(photoDB){
+    return new Promise(function(res,rej){
+      var tx=photoDB.transaction('photos','readwrite');
+      var obj={id:id,dataUrl:dataUrl,date:meta.date,slot:meta.slot};
+      tx.objectStore('photos').put(obj);
+      tx.oncomplete=function(){ res(); }; tx.onerror=function(){ rej(tx.error); };
+    });
+  }
+  photoFallback[id]=dataUrl;
+  try{ localStorage.setItem('fitnessPhotos.fb', JSON.stringify(photoFallback)); }catch(e){}
+  return Promise.resolve();
+}
+function photoGet(id){
+  if(photoCache[id]) return Promise.resolve(photoCache[id]);
+  if(photoDB){
+    return new Promise(function(res){
+      var tx=photoDB.transaction('photos','readonly');
+      var rq=tx.objectStore('photos').get(id);
+      rq.onsuccess=function(){ var v=rq.result?rq.result.dataUrl:null; if(v) photoCache[id]=v; res(v); };
+      rq.onerror=function(){ res(null); };
+    });
+  }
+  var v=photoFallback[id]||null; if(v) photoCache[id]=v; return Promise.resolve(v);
+}
+function photoDel(id){
+  delete photoCache[id];
+  if(photoDB){
+    var tx=photoDB.transaction('photos','readwrite');
+    tx.objectStore('photos').delete(id);
+  }
+  delete photoFallback[id];
+  try{ localStorage.setItem('fitnessPhotos.fb', JSON.stringify(photoFallback)); }catch(e){}
+}
+function compressImage(file){
+  return new Promise(function(resolve,reject){
+    var img=new Image(); var url=URL.createObjectURL(file);
+    img.onload=function(){
+      var max=900, w=img.width, h=img.height;
+      if(w>max||h>max){ var s=max/Math.max(w,h); w=Math.round(w*s); h=Math.round(h*s); }
+      var c=document.createElement('canvas'); c.width=w; c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg',0.72));
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); reject(new Error('图片读取失败')); };
+    img.src=url;
+  });
+}
+
+/* ============ 循环 / 目标 ============ */
+function cycleInfo(date){
+  var idx=((diffDays(state.startDate,date)%6)+6)%6;
+  var part=state.cycle[idx]||'休';
+  return {idx:idx, part:part, train: part!=='休'};
+}
+function planFor(date){ return cycleInfo(date).train?PLAN.train:PLAN.rest; }
+function targetFor(date){ return cycleInfo(date).train?state.targets.train:state.targets.rest; }
+function cardioHint(idx){
+  switch(idx){
+    case 0: return '今天不做有氧，只保证步数 8000+，把恢复留给背日。';
+    case 1: return '练后坡度快走 12–15 分钟（坡度6–8%，心率115–125）。';
+    case 2: return '主力有氧 35–40 分钟（坡度8–10%，心率120–130）。';
+    case 3: return '练后坡度快走 15–20 分钟（坡度8%，心率120–130）。';
+    case 4: return '腿日不做有氧，练完直接回家吃饭。';
+    case 5: return '主力有氧 30–35 分钟；平台期可加 8×30秒 HIIT。';
+  }
+  return '';
+}
+
+/* ============ 营养计算 ============ */
+function mealMacros(meal, grams){
+  var m={kcal:0,p:0,c:0,f:0};
+  meal.items.forEach(function(it){
+    var key=it[0], def=it[1];
+    var g=(grams && grams[key]!=null)?Number(grams[key]):def;
+    if(isNaN(g)) g=def;
+    var f=FOOD[key];
+    m.kcal+=f[0]*g/100; m.p+=f[1]*g/100; m.c+=f[2]*g/100; m.f+=f[3]*g/100;
+  });
+  return m;
+}
+function dayTotals(date){
+  var plan=planFor(date);
+  var d=state.days[date];
+  var t={kcal:0,p:0,c:0,f:0};
+  if(!d) return t;
+  plan.forEach(function(meal){
+    var md=d.meals&&d.meals[meal.id];
+    if(!md||!md.done) return;
+    var mm=mealMacros(meal, md.grams||{});
+    t.kcal+=mm.kcal; t.p+=mm.p; t.c+=mm.c; t.f+=mm.f;
+  });
+  return t;
+}
+
+/* ============ 教练建议引擎 ============ */
+function weightSeries(endDate, days){
+  var out=[];
+  for(var i=days-1;i>=0;i--){
+    var s=addDays(endDate,-i);
+    var dd=state.days[s];
+    if(dd && dd.body && dd.body.weight) out.push({date:s, w:Number(dd.body.weight)});
+  }
+  return out;
+}
+function weightAdvice(date){
+  var ser=weightSeries(date,14);
+  if(ser.length<4) return null;
+  var span=diffDays(ser[0].date, ser[ser.length-1].date);
+  if(span<5) return null;
+  function avg(a){ return a.reduce(function(s,x){ return s+x.w; },0)/a.length; }
+  var n=Math.min(3,Math.floor(ser.length/2));
+  var first=avg(ser.slice(0,n)), last=avg(ser.slice(-n));
+  var rate=(last-first)/span*7;
+  if(rate>0.15) return {l:'warn', t:'过去'+span+'天体重在上涨（'+rate.toFixed(2)+' kg/周）。先把主食减 30g（约半碗饭），保持蛋白不变，别加有氧。'};
+  if(rate>-0.15) return {l:'info', t:'过去'+span+'天体重基本没动。二选一：碳水 −30g，或每天多走 2000 步。先只改一个变量，观察 10 天。'};
+  if(rate<-1.0) return {l:'warn', t:'掉秤偏快（'+rate.toFixed(2)+' kg/周），可能掉肌肉。加回 100–150 kcal 碳水（约多半碗饭），别再加有氧。'};
+  return {l:'ok', t:'过去'+span+'天体重变化 '+rate.toFixed(2)+' kg/周，节奏正常，继续保持。'};
+}
+function buildAdvice(date){
+  var info=cycleInfo(date);
+  var plan=planFor(date);
+  var target=targetFor(date);
+  var d=state.days[date];
+  var t=dayTotals(date);
+  var out=[];
+  var doneMeals=plan.filter(function(m){ return d&&d.meals&&d.meals[m.id]&&d.meals[m.id].done; }).length;
+
+  if(!d || doneMeals===0){
+    out.push({l:'info', t:'还没开始记今天的餐。点早餐那一栏的圆圈打卡，默认会按计划克数记上，再按实际改。'});
+  }
+  if(doneMeals>0){
+    var gap=target.p-t.p;
+    if(gap>15) out.push({l:'warn', t:'蛋白还差 '+Math.round(gap)+'g。最省事：蛋白粉 1 勺（约24g）＋鸡蛋 2 个（约12g）；或鸡胸 100g（约22g）。'});
+    else if(gap>0) out.push({l:'ok', t:'蛋白基本达标，差 '+Math.round(gap)+'g 可以忽略。'});
+    else out.push({l:'ok', t:'蛋白已经吃够（'+Math.round(t.p)+'g），今天肌肉有保障。'});
+  }
+  if(t.kcal>target.kcal+120) out.push({l:'warn', t:'热量已超出目标 '+Math.round(t.kcal-target.kcal)+' kcal。下一餐把主食减半就行，别用“明天少吃”来补偿。'});
+  if(t.kcal>0 && t.kcal<target.kcal-500) out.push({l:'warn', t:'今天吃得太少，还差 '+Math.round(target.kcal-t.kcal)+' kcal。减脂期吃太少会掉肌肉，补一碗米饭或一份水果。'});
+
+  if(info.train){
+    if(!d||!d.training||!d.training.done) out.push({l:'info', t:'今天是'+info.part+'日，训练还没打卡。练完记住 RPE，方便判断恢复。'});
+  } else {
+    if(!d||!d.cardio||!d.cardio.done) out.push({l:'info', t:'今天是有氧日：'+cardioHint(info.idx)+'没时间去健身房就快走 20 分钟或把步数走到 8000。'});
+  }
+
+  if(d&&d.training&&d.training.rpe>=9){
+    var y=getDaySafe(addDays(date,-1));
+    if(y&&y.training&&y.training.rpe>=9){
+      out.push({l:'warn', t:'连续两天 RPE ≥ 9，恢复压力偏大。下一次训练减一组，或把有氧降到 20 分钟，加睡 30 分钟。'});
+    } else {
+      out.push({l:'info', t:'今天 RPE '+d.training.rpe+'，强度偏高。今晚务必 23:00 前睡，肌酸和蛋白别漏。'});
+    }
+  }
+
+  if(d&&d.body){
+    if(d.body.sleep && d.body.sleep<7) out.push({l:'warn', t:'只睡了 '+d.body.sleep+' 小时。睡眠不足会把饥饿素拉高，明天按 23:00 上床补回来。'});
+    if(d.body.water && d.body.water<2500) out.push({l:'info', t:'饮水 '+d.body.water+'ml 偏少，今天补到 3000ml 以上（吃肌酸更要多喝）。'});
+  }
+
+  var wa=weightAdvice(date); if(wa) out.push(wa);
+
+  if(doneMeals===plan.length) out.push({l:'ok', t:'六餐全打卡，执行度满分。稳定比完美重要。'});
+
+  return out.slice(0,5);
+}
+function getDaySafe(date){ return state.days[date]||null; }
+
+/* ============ 渲染：今日 ============ */
+function bar(label,val,target,unit){
+  var pct=Math.min(100, target>0? Math.round(val/target*100):0);
+  var over=val>target;
+  return '<div class="bar'+(over?' over':'')+'"><div class="bl"><span>'+label+'</span><span>'+Math.round(val)+' / '+target+unit+'</span></div><div class="bt"><i style="width:'+pct+'%"></i></div></div>';
+}
+function miniBar(label,val,target){
+  var pct=Math.min(100, target>0? Math.round(val/target*100):0);
+  return '<div class="mb"><div class="bl"><span>'+label+'</span><span>'+Math.round(val)+'/'+target+'g</span></div><div class="bt"><i style="width:'+pct+'%"></i></div></div>';
+}
+function renderToday(){
+  var date=viewDate, info=cycleInfo(date), plan=planFor(date), target=targetFor(date);
+  var d=state.days[date]||null;
+  var t=dayTotals(date);
+  var dt=parseDate(date);
+  var wd='日一二三四五六'[dt.getDay()];
+  var tr=(d&&d.training)||{done:false,rpe:0};
+  var cd=(d&&d.cardio)||{done:false,min:0};
+  var body=(d&&d.body)||{};
+  var sup=(d&&d.supp)||{};
+  var doneMeals=plan.filter(function(m){ return d&&d.meals&&d.meals[m.id]&&d.meals[m.id].done; }).length;
+
+  var h='';
+  h+='<div class="datebar"><button class="navbtn" data-act="prevDay">‹</button><div class="dcenter"><div class="d1">'+date.slice(5)+' 周'+wd+'</div><div class="d2">循环第'+(info.idx+1)+'天 · '+info.part+(info.train?'（训练日）':'（休息日）')+'</div></div><button class="navbtn" data-act="nextDay">›</button></div>';
+  if(viewDate!==todayStr()) h+='<div style="text-align:center;margin:-4px 0 10px"><button class="mini" data-act="today">回到今天</button></div>';
+
+  h+='<div class="card"><div class="card-head"><b>今日摄入</b><span class="muted">目标 '+target.kcal+' kcal</span></div>'+
+     bar('热量',t.kcal,target.kcal,' kcal')+
+     '<div class="macros">'+miniBar('蛋白',t.p,target.p)+miniBar('碳水',t.c,target.c)+miniBar('脂肪',t.f,target.f)+'</div>'+
+     '<div class="muted small" style="margin-top:8px">已打卡 '+doneMeals+'/'+plan.length+' 餐</div></div>';
+
+  plan.forEach(function(meal){
+    var md=(d&&d.meals&&d.meals[meal.id])||{done:false,grams:{},note:''};
+    var mm=mealMacros(meal, md.grams||{});
+    var grams=md.grams||{};
+    var photos=getPhotos(d, meal.id);
+    var itemsHtml=meal.items.map(function(it){
+      var key=it[0], def=it[1];
+      var g=(grams[key]!=null)?grams[key]:def;
+      return '<label class="it"><span>'+NAME[key]+'</span><span class="itg"><input type="number" inputmode="decimal" min="0" step="1" data-act="gram" data-meal="'+meal.id+'" data-food="'+key+'" value="'+g+'"> g</span></label>';
+    }).join('');
+    var phHtml='';
+    if(photos.length){
+      phHtml='<div class="phots">'+photos.map(function(id){
+        return '<div class="ph"><img data-photo="'+id+'" alt=""><button class="x" data-act="delPhoto" data-slot="'+meal.id+'" data-id="'+id+'">×</button></div>';
+      }).join('')+'</div>';
+    }
+    h+='<div class="card meal'+(md.done?' done':'')+'">'+
+       '<div class="meal-head">'+
+       '<button class="chk'+(md.done?' on':'')+'" data-act="toggleMeal" data-meal="'+meal.id+'">'+(md.done?'✓':'○')+'</button>'+
+       '<div class="meal-name"><b>'+meal.time+' '+meal.name+'</b><span class="muted">'+(md.done?(Math.round(mm.kcal)+' kcal · 蛋白 '+Math.round(mm.p)+'g'):'未打卡')+'</span></div>'+
+       '<button class="cam" data-act="photo" data-meal="'+meal.id+'">📷</button>'+
+       '</div>'+
+       '<div class="items">'+itemsHtml+'</div>'+
+       phHtml+
+       '<input class="note" data-act="mealNote" data-meal="'+meal.id+'" placeholder="备注（可选）" value="'+esc(md.note||'')+'">'+
+       '</div>';
+  });
+
+  var trainPhotos=getPhotos(d,'training');
+  var tph='';
+  if(trainPhotos.length){
+    tph='<div class="phots">'+trainPhotos.map(function(id){
+      return '<div class="ph"><img data-photo="'+id+'" alt=""><button class="x" data-act="delPhoto" data-slot="training" data-id="'+id+'">×</button></div>';
+    }).join('')+'</div>';
+  }
+  h+='<div class="card"><div class="card-head"><b>力量训练 · '+info.part+'</b><button class="mini" data-act="photo" data-meal="training">📷 训练照</button></div>'+
+     '<label class="row"><span>已完成训练</span><input type="checkbox" data-act="trainDone" '+(tr.done?'checked':'')+' style="width:20px;height:20px;accent-color:var(--acc)"></label>'+
+     '<label class="row"><span>强度 RPE</span><span style="display:flex;align-items:center;gap:8px"><input type="range" id="rpeRange" data-act="rpe" min="0" max="10" step="0.5" value="'+(tr.rpe||0)+'"><b id="rpeVal">'+(tr.rpe||'-')+'</b></span></label>'+
+     '<div class="hint">'+cardioHint(info.idx)+'</div>'+
+     tph+
+     '</div>';
+
+  h+='<div class="card"><div class="card-head"><b>有氧</b></div>'+
+     '<label class="row"><span>已完成有氧</span><input type="checkbox" data-act="cardioDone" '+(cd.done?'checked':'')+' style="width:20px;height:20px;accent-color:var(--acc)"></label>'+
+     '<label class="row"><span>时长（分钟）</span><input type="number" inputmode="numeric" min="0" data-act="cardioMin" value="'+(cd.min||0)+'"></label>'+
+     '</div>';
+
+  h+='<div class="card"><div class="card-head"><b>身体与恢复</b></div>'+
+     '<label class="row"><span>体重（kg）</span><input type="number" inputmode="decimal" step="0.1" data-act="body" data-key="weight" value="'+(body.weight!=null?body.weight:'')+'"></label>'+
+     '<label class="row"><span>睡眠（小时）</span><input type="number" inputmode="decimal" step="0.1" data-act="body" data-key="sleep" value="'+(body.sleep!=null?body.sleep:'')+'"></label>'+
+     '<label class="row"><span>饮水（ml）</span><input type="number" inputmode="numeric" data-act="body" data-key="water" value="'+(body.water!=null?body.water:'')+'"></label>'+
+     '<label class="row"><span>步数</span><input type="number" inputmode="numeric" data-act="body" data-key="steps" value="'+(body.steps!=null?body.steps:'')+'"></label>'+
+     '<label class="row"><span>肌酸 3–5g 已吃</span><input type="checkbox" data-act="creatine" '+(sup.creatine?'checked':'')+' style="width:20px;height:20px;accent-color:var(--acc)"></label>'+
+     '</div>';
+
+  var advice=buildAdvice(date);
+  h+='<div class="card"><div class="card-head"><b>教练建议</b><span class="muted small">根据今日数据自动生成</span></div>';
+  advice.forEach(function(a){
+    var ic=(a.l==='warn'?'⚠️':(a.l==='ok'?'✅':'ℹ️'));
+    h+='<div class="advice"><span class="ic">'+ic+'</span><span>'+a.t+'</span></div>';
+  });
+  h+='<button class="btn ghost" data-act="copy">复制今日记录，发给教练</button></div>';
+
+  return h;
+}
+
+/* ============ 渲染：记录 ============ */
+function renderHistory(){
+  var dates=Object.keys(state.days).filter(function(k){ return hasData(state.days[k]); }).sort().reverse();
+  var h='<div class="pagetitle">打卡记录</div>';
+  if(!dates.length) return h+'<div class="card muted">还没有记录，去「今日」打第一张卡。</div>';
+  h+='<div class="card">';
+  dates.slice(0,60).forEach(function(dt){
+    var d=state.days[dt], info=cycleInfo(dt), t=dayTotals(dt);
+    var plan=planFor(dt);
+    var done=plan.filter(function(m){ return d.meals&&d.meals[m.id]&&d.meals[m.id].done; }).length;
+    var marks='';
+    if(d.training&&d.training.done) marks+=' 💪';
+    if(d.cardio&&d.cardio.done) marks+=' 🏃';
+    h+='<div class="hrow" data-act="openDay" data-date="'+dt+'">'+
+       '<div class="hdate">'+dt.slice(5)+'<small>'+info.part+'</small></div>'+
+       '<div class="hmain">'+Math.round(t.kcal)+' kcal · 蛋白 '+Math.round(t.p)+'g · 餐'+done+'/6</div>'+
+       '<div class="hr">'+(d.body&&d.body.weight?d.body.weight+'kg':'')+marks+'</div></div>';
+  });
+  h+='</div>';
+  return h;
+}
+
+/* ============ 渲染：趋势 ============ */
+function weightAll(){
+  return Object.keys(state.days)
+    .filter(function(k){ return state.days[k].body&&state.days[k].body.weight; })
+    .sort()
+    .map(function(k){ return {date:k, w:Number(state.days[k].body.weight)}; });
+}
+function weeklyStats(end){
+  var w=[], kcal=0, p=0, kdays=0, pdays=0, train=0, cardio=0, mealsDone=0;
+  for(var i=6;i>=0;i--){
+    var s=addDays(end,-i), d=state.days[s];
+    if(!d) continue;
+    var t=dayTotals(s);
+    if(d.body&&d.body.weight) w.push(Number(d.body.weight));
+    if(t.kcal>0){ kcal+=t.kcal; p+=t.p; kdays++; if(t.p>0) pdays++; }
+    if(d.training&&d.training.done) train++;
+    if(d.cardio&&d.cardio.done) cardio+=Number(d.cardio.min)||0;
+    var plan=planFor(s);
+    plan.forEach(function(m){ if(d.meals&&d.meals[m.id]&&d.meals[m.id].done) mealsDone++; });
+  }
+  return {
+    avgW: w.length? w.reduce(function(a,b){return a+b;},0)/w.length : null,
+    deltaW: w.length>=2? w[w.length-1]-w[0] : null,
+    avgKcal: kdays? kcal/kdays : null,
+    avgP: pdays? p/pdays : null,
+    train: train,
+    cardio: cardio,
+    adherence: Math.round(mealsDone/42*100)
+  };
+}
+function stat(label,val){ return '<div class="stat"><b>'+val+'</b><span>'+label+'</span></div>'; }
+function renderTrends(){
+  var ser=weightAll();
+  var s=weeklyStats(todayStr());
+  var h='<div class="pagetitle">趋势与周报</div>';
+  h+='<div class="card"><div class="card-head"><b>体重趋势</b><span class="muted small">'+ser.length+' 条记录</span></div><canvas id="wchart" width="600" height="220"></canvas><div class="muted small" style="margin-top:6px">别追单日波动，看 7 天平均。</div></div>';
+  h+='<div class="card"><div class="card-head"><b>最近 7 天</b></div><div class="grid2">'+
+     stat('平均体重', s.avgW? s.avgW.toFixed(1)+' kg':'—')+
+     stat('7天变化', s.deltaW!=null? (s.deltaW>0?'+':'')+s.deltaW.toFixed(1)+' kg':'—')+
+     stat('平均热量', s.avgKcal? Math.round(s.avgKcal):'—')+
+     stat('平均蛋白', s.avgP? Math.round(s.avgP)+' g':'—')+
+     stat('训练天数', String(s.train))+
+     stat('有氧分钟', String(s.cardio))+
+     stat('餐次打卡率', s.adherence+'%')+
+     stat('距目标体重', '—')+
+     '</div></div>';
+  var wa=weightAdvice(todayStr());
+  h+='<div class="card"><div class="card-head"><b>本周结论</b></div>';
+  if(ser.length<4){
+    h+='<div class="muted small">体重记录满 4 天（跨 5 天以上）后，这里会自动给出趋势判断和调整建议。</div>';
+  } else if(wa){
+    var ic=(wa.l==='warn'?'⚠️':'✅');
+    h+='<div class="advice"><span class="ic">'+ic+'</span><span>'+wa.t+'</span></div>';
+  }
+  h+='</div>';
+  return h;
+}
+function drawWeights(){
+  var cv=document.getElementById('wchart'); if(!cv) return;
+  var ctx=cv.getContext('2d');
+  var W=cv.width, H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  var ser=weightAll().slice(-30);
+  ctx.font='12px sans-serif';
+  if(ser.length<2){ ctx.fillStyle='#8a978f'; ctx.fillText('记录满 2 天体重的曲线', 18, H/2); return; }
+  var ws=ser.map(function(s){return s.w;});
+  var min=Math.min.apply(null,ws), max=Math.max.apply(null,ws);
+  if(max-min<1){ max+=0.5; min-=0.5; }
+  var pad=34;
+  var x=function(i){ return pad+(W-pad*2)*(i/(ser.length-1)); };
+  var y=function(v){ return H-pad-(H-pad*2)*((v-min)/(max-min)); };
+  ctx.strokeStyle='#eef2ef'; ctx.lineWidth=1;
+  for(var g=0; g<=2; g++){
+    var gy=pad+(H-pad*2)*(g/2);
+    ctx.beginPath(); ctx.moveTo(pad,gy); ctx.lineTo(W-pad,gy); ctx.stroke();
+  }
+  ctx.fillStyle='#8a978f';
+  ctx.fillText(max.toFixed(1), 4, pad+4);
+  ctx.fillText(min.toFixed(1), 4, H-pad+4);
+  ctx.beginPath();
+  ser.forEach(function(s,i){ if(i===0) ctx.moveTo(x(i),y(s.w)); else ctx.lineTo(x(i),y(s.w)); });
+  ctx.strokeStyle='#2f7d5c'; ctx.lineWidth=2.5; ctx.stroke();
+  ser.forEach(function(s,i){
+    ctx.beginPath(); ctx.arc(x(i),y(s.w),3.2,0,Math.PI*2);
+    ctx.fillStyle='#2f7d5c'; ctx.fill();
+  });
+  ctx.fillStyle='#71807a';
+  ctx.fillText(ser[0].date.slice(5), pad, H-10);
+  var last=ser[ser.length-1];
+  ctx.fillText(last.date.slice(5), W-pad-34, H-10);
+}
+
+/* ============ 渲染：设置 ============ */
+function renderSettings(){
+  var h='<div class="pagetitle">设置</div>';
+  h+='<div class="card"><div class="card-head"><b>训练循环</b></div>'+
+     '<label class="row"><span>循环起始日期</span><input type="date" data-act="startDate" value="'+state.startDate+'"></label>'+
+     '<div class="muted small" style="margin-bottom:6px">第1天从哪天开始算，6 天一轮。</div>'+
+     '<div class="cycgrid">'+state.cycle.map(function(p,i){
+        return '<label class="cyc"><span>D'+(i+1)+'</span><select data-act="cycle" data-i="'+i+'">'+
+          ['胸','背','肩','腿','休'].map(function(x){ return '<option'+(p===x?' selected':'')+'>'+x+'</option>'; }).join('')+
+          '</select></label>';
+     }).join('')+'</div></div>';
+
+  function tgtRow(kind, label){
+    var g=state.targets[kind];
+    var keys=[['kcal','热量'],['p','蛋白'],['c','碳水'],['f','脂肪']];
+    return '<div class="tg"><span>'+label+'</span>'+keys.map(function(k){
+      return '<label>'+k[1]+'<input type="number" data-act="target" data-kind="'+kind+'" data-key="'+k[0]+'" value="'+g[k[0]]+'"></label>';
+    }).join('')+'</div>';
+  }
+  h+='<div class="card"><div class="card-head"><b>每日营养目标</b></div>'+
+     tgtRow('train','训练日')+tgtRow('rest','休息日')+
+     '<div class="muted small" style="margin-top:6px">默认按 183cm / 87kg 减脂期设置：训练日 2310 kcal，休息日 2090 kcal。改完即时生效。</div></div>';
+
+  h+='<div class="card"><div class="card-head"><b>数据</b></div>'+
+     '<button class="btn ghost" data-act="export">导出 JSON 备份</button>'+
+     '<button class="btn ghost" data-act="import">导入 JSON</button>'+
+     '<button class="btn ghost" data-act="clear" style="color:#c9502f">清空全部数据</button>'+
+     '<div class="muted small" style="margin-top:8px">数据只存在这台设备的浏览器里，清缓存会丢。换手机前先导出。</div></div>';
+
+  h+='<div class="card"><div class="card-head"><b>使用说明</b></div><div class="muted small">'+
+     '① 每天在「今日」先把六餐打卡，克数按实际改。② 拍照记下每餐和训练状态。③ 看「教练建议」。④ 每周看「趋势」，按结论微调。<br>'+
+     '照片只存在本地，不会上传。建议每周导出一次 JSON 备份。</div></div>';
+  return h;
+}
+
+/* ============ 复制摘要 ============ */
+function summaryText(){
+  var date=viewDate;
+  var info=cycleInfo(date), plan=planFor(date), target=targetFor(date);
+  var d=state.days[date]||{};
+  var t=dayTotals(date);
+  var L=[];
+  L.push('【健身打卡 '+date+'】循环第'+(info.idx+1)+'天 · '+info.part);
+  var b=d.body||{};
+  if(Object.keys(b).length) L.push('体重 '+(b.weight||'-')+'kg · 睡眠 '+(b.sleep||'-')+'h · 饮水 '+(b.water||'-')+'ml · 步数 '+(b.steps||'-'));
+  L.push('摄入 '+Math.round(t.kcal)+'/'+target.kcal+' kcal；蛋白 '+Math.round(t.p)+'/'+target.p+'g，碳水 '+Math.round(t.c)+'/'+target.c+'g，脂肪 '+Math.round(t.f)+'/'+target.f+'g');
+  plan.forEach(function(m){
+    var md=d.meals&&d.meals[m.id];
+    var mm=mealMacros(m, md&&md.done?md.grams:null);
+    L.push(m.time+' '+m.name+'：'+(md&&md.done?('已吃 '+Math.round(mm.kcal)+'kcal/蛋白'+Math.round(mm.p)+'g'):'未吃')+(md&&md.note?('（'+md.note+'）'):''));
+  });
+  L.push('训练：'+(d.training&&d.training.done?('已完成，RPE '+(d.training.rpe||'-')):'未完成')+'；有氧：'+(d.cardio&&d.cardio.done?((d.cardio.min||0)+'分钟'):'未做'));
+  L.push('以上是我今天的记录，请根据这些数据给我明天/下一次训练的调整建议。');
+  return L.join('\n');
+}
+function copyText(s){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(s).then(function(){return true;}).catch(function(){ return fallbackCopy(s); });
+  }
+  return Promise.resolve(fallbackCopy(s));
+}
+function fallbackCopy(s){
+  try{
+    var ta=document.createElement('textarea');
+    ta.value=s; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    var ok=document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  }catch(e){ return false; }
+}
+
+/* ============ 渲染入口 ============ */
+function renderNav(){
+  var items=[['today','今日'],['history','记录'],['trends','趋势'],['settings','设置']];
+  return items.map(function(it){
+    return '<button class="navitem'+(tab===it[0]?' active':'')+'" data-act="tab" data-tab="'+it[0]+'">'+it[1]+'</button>';
+  }).join('');
+}
+function paintPhotos(){
+  var imgs=document.querySelectorAll('img[data-photo]');
+  Array.prototype.forEach.call(imgs, function(img){
+    var id=img.getAttribute('data-photo');
+    if(photoCache[id]){ img.src=photoCache[id]; return; }
+    photoGet(id).then(function(u){ if(u) img.src=u; });
+  });
+}
+function render(){
+  var app=document.getElementById('app');
+  if(tab==='today') app.innerHTML=renderToday();
+  else if(tab==='history') app.innerHTML=renderHistory();
+  else if(tab==='trends') app.innerHTML=renderTrends();
+  else app.innerHTML=renderSettings();
+  document.getElementById('nav').innerHTML=renderNav();
+  if(tab==='today') paintPhotos();
+  if(tab==='trends') drawWeights();
+}
+
+/* ============ 事件：点击 ============ */
+document.addEventListener('click', function(e){
+  var el=e.target.closest('[data-act]');
+  if(!el) return;
+  var act=el.getAttribute('data-act');
+
+  if(act==='tab'){ tab=el.getAttribute('data-tab'); render(); window.scrollTo(0,0); return; }
+  if(act==='prevDay'){ viewDate=addDays(viewDate,-1); render(); return; }
+  if(act==='nextDay'){ viewDate=addDays(viewDate,1); render(); return; }
+  if(act==='today'){ viewDate=todayStr(); tab='today'; render(); return; }
+  if(act==='openDay'){ viewDate=el.getAttribute('data-date'); tab='today'; render(); window.scrollTo(0,0); return; }
+
+  if(act==='toggleMeal'){
+    var d=getDay(viewDate), md=getMeal(d, el.getAttribute('data-meal'));
+    md.done=!md.done; save(); render(); return;
+  }
+  if(act==='photo'){
+    photoQueue={date:viewDate, slot:el.getAttribute('data-meal')};
+    var fi=document.getElementById('fileInput'); fi.value=''; fi.click(); return;
+  }
+  if(act==='delPhoto'){
+    var d2=getDay(viewDate), slot=el.getAttribute('data-slot'), id=el.getAttribute('data-id');
+    if(d2.photos&&d2.photos[slot]) d2.photos[slot]=d2.photos[slot].filter(function(x){return x!==id;});
+    photoDel(id); save(); render(); return;
+  }
+  if(act==='copy'){
+    copyText(summaryText()).then(function(ok){
+      el.textContent = ok? '已复制，去对话粘贴给教练 ✓' : '复制失败，请手动长按选择';
+      setTimeout(function(){ el.textContent='复制今日记录，发给教练'; }, 2200);
+    });
+    return;
+  }
+  if(act==='export'){
+    var data=JSON.stringify(state, null, 2);
+    var blob=new Blob([data], {type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='fitness-backup-'+todayStr()+'.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+    return;
+  }
+  if(act==='import'){
+    document.getElementById('importInput').click(); return;
+  }
+  if(act==='clear'){
+    if(confirm('确定清空全部打卡数据？此操作不可恢复。')){
+      state=defaultState(); state.days={}; save(); viewDate=todayStr(); render();
+    }
+    return;
+  }
+});
+
+/* ============ 事件：输入 ============ */
+document.addEventListener('change', function(e){
+  var t=e.target.closest('[data-act]');
+  if(!t) return;
+  var act=t.getAttribute('data-act');
+  var date=viewDate;
+
+  if(act==='gram'){
+    var d=getDay(date), md=getMeal(d, t.getAttribute('data-meal'));
+    var v=Number(t.value);
+    if(isNaN(v)||v<0) v=0;
+    md.grams=md.grams||{};
+    md.grams[t.getAttribute('data-food')]=v;
+    md.done=true;
+    save(); render(); return;
+  }
+  if(act==='mealNote'){
+    var d3=getDay(date), md3=getMeal(d3, t.getAttribute('data-meal'));
+    md3.note=t.value; save(); return;
+  }
+  if(act==='trainDone'){
+    var d4=getDay(date); d4.training=d4.training||{done:false,rpe:0};
+    d4.training.done=t.checked; save(); render(); return;
+  }
+  if(act==='cardioDone'){
+    var d5=getDay(date); d5.cardio=d5.cardio||{done:false,min:0};
+    d5.cardio.done=t.checked; save(); render(); return;
+  }
+  if(act==='cardioMin'){
+    var d6=getDay(date); d6.cardio=d6.cardio||{done:false,min:0};
+    d6.cardio.min=Number(t.value)||0; save(); render(); return;
+  }
+  if(act==='body'){
+    var d7=getDay(date); d7.body=d7.body||{};
+    var v2=t.value===''?null:Number(t.value);
+    d7.body[t.getAttribute('data-key')]=v2; save(); render(); return;
+  }
+  if(act==='creatine'){
+    var d8=getDay(date); d8.supp=d8.supp||{};
+    d8.supp.creatine=t.checked; save(); render(); return;
+  }
+  if(act==='startDate'){
+    if(t.value){ state.startDate=t.value; save(); render(); }
+    return;
+  }
+  if(act==='cycle'){
+    var i=Number(t.getAttribute('data-i'));
+    state.cycle[i]=t.value; save(); render(); return;
+  }
+  if(act==='target'){
+    var kind=t.getAttribute('data-kind'), key=t.getAttribute('data-key');
+    state.targets[kind][key]=Number(t.value)||0; save(); return;
+  }
+});
+
+/* 滑杆：拖动时只更新数值，不整页重绘 */
+document.addEventListener('input', function(e){
+  var t=e.target;
+  if(t && t.getAttribute && t.getAttribute('data-act')==='rpe'){
+    var d=getDay(viewDate); d.training=d.training||{done:false,rpe:0};
+    d.training.rpe=Number(t.value);
+    var lab=document.getElementById('rpeVal');
+    if(lab) lab.textContent=t.value;
+    save();
+  }
+});
+
+/* 照片选择 */
+document.getElementById('fileInput').addEventListener('change', function(){
+  var f=this.files && this.files[0];
+  if(!f || !photoQueue) return;
+  var q=photoQueue;
+  compressImage(f).then(function(dataUrl){
+    var id='p'+Date.now()+Math.random().toString(36).slice(2,7);
+    return photoPut(id,dataUrl,{date:q.date, slot:q.slot}).then(function(){ return {id:id, dataUrl:dataUrl}; });
+  }).then(function(r){
+    var d=getDay(q.date);
+    d.photos=d.photos||{};
+    d.photos[q.slot]=d.photos[q.slot]||[];
+    d.photos[q.slot].push(r.id);
+    photoCache[r.id]=r.dataUrl;
+    save(); render();
+  }).catch(function(err){
+    alert('图片处理失败：'+err.message);
+  });
+  this.value='';
+});
+
+/* 导入 JSON */
+document.getElementById('importInput').addEventListener('change', function(){
+  var f=this.files && this.files[0];
+  if(!f) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var obj=JSON.parse(reader.result);
+      if(!obj || typeof obj!=='object' || !obj.days) throw new Error('文件格式不对');
+      state=obj;
+      if(!state.days) state.days={};
+      if(!state.targets) state.targets=defaultState().targets;
+      if(!state.cycle || state.cycle.length!==6) state.cycle=defaultState().cycle;
+      if(!state.startDate) state.startDate=todayStr();
+      save(); render();
+      alert('导入成功，共 '+Object.keys(state.days).length+' 天记录。');
+    }catch(e){
+      alert('导入失败：'+e.message);
+    }
+  };
+  reader.readAsText(f);
+  this.value='';
+});
+
+/* ============ 启动 ============ */
+load();
+try{ photoFallback=JSON.parse(localStorage.getItem('fitnessPhotos.fb')||'{}'); }catch(e){ photoFallback={}; }
+openDB().then(function(){ render(); });
+render();
+</script>
+</body>
+</html>
