@@ -42,6 +42,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-a
 .fname{border:0;background:none;padding:0;font:inherit;font-size:14px;color:#37473f;cursor:pointer;text-align:left}
 .fname:active{color:var(--acc)}
 .delx{border:0;background:#f3f7f4;color:#9fb0a7;width:24px;height:24px;border-radius:6px;font-size:15px;cursor:pointer;line-height:1;margin-left:2px}
+.stepb{border:0;background:#f1f6f3;color:#2f7d5c;border-radius:7px;font-size:11px;height:28px;padding:0 7px;cursor:pointer;line-height:1;font-family:inherit}
 .itemfoot{display:flex;gap:8px;margin-top:6px}
 .pk-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100}
 .pk-sheet{position:fixed;left:0;right:0;bottom:0;top:8%;max-width:520px;margin:0 auto;background:#fff;border-radius:18px 18px 0 0;z-index:101;display:flex;flex-direction:column;padding:14px}
@@ -244,6 +245,26 @@ function load(){
   if(!state.targets) state.targets=defaultState().targets;
   if(!state.cycle || state.cycle.length!==6) state.cycle=defaultState().cycle;
   if(!state.customFoods) state.customFoods={};
+  if(!state.migrationV2){
+    Object.keys(state.days).forEach(function(dt){
+      var d=state.days[dt]; if(!d||!d.meals) return;
+      var plan=planFor(dt);
+      plan.forEach(function(meal){
+        var md=d.meals[meal.id];
+        if(!md || md.items) return;
+        var g=md.grams||{};
+        if(md.done || Object.keys(g).length){
+          md.items = meal.items.map(function(it){
+            var key=it[0], def=it[1];
+            return {key:key, grams:(g[key]!=null?Number(g[key]):def)};
+          });
+          delete md.grams;
+        }
+      });
+    });
+    state.migrationV2 = true;
+    save();
+  }
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ console.warn('save failed',e); } }
 function getDay(date){
@@ -361,10 +382,13 @@ function cardioHint(idx){
 function mealItems(meal, md){
   if(md && md.items) return md.items;
   var g=(md&&md.grams)||{};
-  return meal.items.map(function(it){
-    var key=it[0], def=it[1];
-    return {key:key, grams:(g[key]!=null?Number(g[key]):def)};
-  });
+  if(g && Object.keys(g).length){
+    return meal.items.map(function(it){
+      var key=it[0], def=it[1];
+      return {key:key, grams:(g[key]!=null?Number(g[key]):def)};
+    });
+  }
+  return [];
 }
 function itemsMacros(items){
   var m={kcal:0,p:0,c:0,f:0};
@@ -509,11 +533,15 @@ function renderToday(){
       var g=(it.grams!=null?it.grams:0);
       return '<div class="it">'+
         '<button class="fname" data-act="pickReplace" data-meal="'+meal.id+'" data-idx="'+idx+'">'+esc(nm)+'</button>'+
-        '<span class="itg"><input type="number" inputmode="decimal" min="0" step="1" data-act="gram" data-meal="'+meal.id+'" data-idx="'+idx+'" value="'+g+'"> g'+
+        '<span class="itg">'+
+        '<button class="stepb" data-act="stepGram" data-meal="'+meal.id+'" data-idx="'+idx+'" data-delta="-50">−50</button>'+
+        '<input type="number" inputmode="decimal" min="0" step="1" data-act="gram" data-meal="'+meal.id+'" data-idx="'+idx+'" value="'+g+'"> g'+
+        '<button class="stepb" data-act="stepGram" data-meal="'+meal.id+'" data-idx="'+idx+'" data-delta="50">+50</button>'+
         '<button class="delx" data-act="delItem" data-meal="'+meal.id+'" data-idx="'+idx+'">×</button></span></div>';
     }).join('');
     var footHtml='<div class="itemfoot"><button class="mini" data-act="pickAdd" data-meal="'+meal.id+'">＋ 加食物</button>'+
-      (md.items?'<button class="mini" data-act="resetMeal" data-meal="'+meal.id+'">恢复计划</button>':'')+'</div>';
+      '<button class="mini" data-act="applyPlan" data-meal="'+meal.id+'">套用计划</button>'+
+      (items.length?'<button class="mini" data-act="clearMeal" data-meal="'+meal.id+'">清空</button>':'')+'</div>';
     var phHtml='';
     if(photos.length){
       phHtml='<div class="phots">'+photos.map(function(id){
@@ -714,7 +742,7 @@ function renderSettings(){
      '<div class="muted small" style="margin-top:8px">数据只存在这台设备的浏览器里，清缓存会丢。换手机前先导出。</div></div>';
 
   h+='<div class="card"><div class="card-head"><b>使用说明</b></div><div class="muted small">'+
-     '① 每天在「今日」先把六餐打卡，克数按实际改。② 拍照记下每餐和训练状态。③ 看「教练建议」。④ 每周看「趋势」，按结论微调。<br>'+
+     '① 每餐点「＋ 加食物」添加实际吃的东西，克数用 −50/+50 调，也可直接输入。② 想按原计划吃，点「套用计划」。③ 拍照记下每餐和训练状态。④ 看「教练建议」，每周看「趋势」按结论微调。<br>'+
      '照片只存在本地，不会上传。建议每周导出一次 JSON 备份。</div></div>';
   return h;
 }
@@ -888,9 +916,36 @@ document.addEventListener('click', function(e){
     }
     return;
   }
-  if(act==='resetMeal'){
-    var dR=getDay(viewDate), mdR=getMeal(dR, el.getAttribute('data-meal'));
-    delete mdR.items; save(); render(); return;
+  if(act==='stepGram'){
+    var dS=getDay(viewDate), mealS=findMeal(viewDate, el.getAttribute('data-meal'));
+    var mdS=getMeal(dS, el.getAttribute('data-meal'));
+    if(mealS){
+      var itemsS=ensureItems(mdS, mealS);
+      var idxS=Number(el.getAttribute('data-idx'));
+      var deltaS=Number(el.getAttribute('data-delta'));
+      if(itemsS[idxS]){
+        itemsS[idxS].grams=Math.max(0, (Number(itemsS[idxS].grams)||0)+deltaS);
+      }
+      mdS.done=true;
+      save(); render();
+    }
+    return;
+  }
+  if(act==='applyPlan'){
+    var dAP=getDay(viewDate), mealAP=findMeal(viewDate, el.getAttribute('data-meal'));
+    var mdAP=getMeal(dAP, el.getAttribute('data-meal'));
+    if(mealAP){
+      if(mdAP.items && mdAP.items.length && !confirm('用计划食物替换这一餐当前的内容？')) return;
+      mdAP.items = mealAP.items.map(function(it){ return {key:it[0], grams:it[1]}; });
+      mdAP.done = true;
+      save(); render();
+    }
+    return;
+  }
+  if(act==='clearMeal'){
+    var dCL=getDay(viewDate), mdCL=getMeal(dCL, el.getAttribute('data-meal'));
+    mdCL.items = []; mdCL.done = false;
+    save(); render(); return;
   }
   if(act==='pkClose'){ closePicker(); return; }
   if(act==='pkCat'){ pkCat=el.getAttribute('data-cat'); renderPicker(); return; }
