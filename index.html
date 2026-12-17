@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="健身打卡">
 <meta name="theme-color" content="#2f7d5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>健身打卡</title>
 <style>
 :root{--bg:#eef2ef;--card:#fff;--acc:#2f7d5c;--acc2:#e07a3f;--text:#16231c;--muted:#71807a;--line:#e6ece8}
@@ -1120,6 +1125,11 @@ load();
 try{ photoFallback=JSON.parse(localStorage.getItem('fitnessPhotos.fb')||'{}'); }catch(e){ photoFallback={}; }
 openDB().then(function(){ render(); });
 render();
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
 </script>
 </body>
 </html>
